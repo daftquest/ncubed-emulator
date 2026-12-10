@@ -1,0 +1,1 @@
+/usr/bin/cc -Wl,--dependency-file=CMakeFiles/n64.dir/link.d CMakeFiles/n64.dir/src/main.c.o -o n64  /usr/lib/x86_64-linux-gnu/libSDL2.so
