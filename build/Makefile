@@ -129,6 +129,54 @@ n64/fast:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/n64.dir/build.make CMakeFiles/n64.dir/build
 .PHONY : n64/fast
 
+src/cartridge/cartridge.o: src/cartridge/cartridge.c.o
+.PHONY : src/cartridge/cartridge.o
+
+# target to build an object file
+src/cartridge/cartridge.c.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/n64.dir/build.make CMakeFiles/n64.dir/src/cartridge/cartridge.c.o
+.PHONY : src/cartridge/cartridge.c.o
+
+src/cartridge/cartridge.i: src/cartridge/cartridge.c.i
+.PHONY : src/cartridge/cartridge.i
+
+# target to preprocess a source file
+src/cartridge/cartridge.c.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/n64.dir/build.make CMakeFiles/n64.dir/src/cartridge/cartridge.c.i
+.PHONY : src/cartridge/cartridge.c.i
+
+src/cartridge/cartridge.s: src/cartridge/cartridge.c.s
+.PHONY : src/cartridge/cartridge.s
+
+# target to generate assembly for a file
+src/cartridge/cartridge.c.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/n64.dir/build.make CMakeFiles/n64.dir/src/cartridge/cartridge.c.s
+.PHONY : src/cartridge/cartridge.c.s
+
+src/cpu/cpu.o: src/cpu/cpu.c.o
+.PHONY : src/cpu/cpu.o
+
+# target to build an object file
+src/cpu/cpu.c.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/n64.dir/build.make CMakeFiles/n64.dir/src/cpu/cpu.c.o
+.PHONY : src/cpu/cpu.c.o
+
+src/cpu/cpu.i: src/cpu/cpu.c.i
+.PHONY : src/cpu/cpu.i
+
+# target to preprocess a source file
+src/cpu/cpu.c.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/n64.dir/build.make CMakeFiles/n64.dir/src/cpu/cpu.c.i
+.PHONY : src/cpu/cpu.c.i
+
+src/cpu/cpu.s: src/cpu/cpu.c.s
+.PHONY : src/cpu/cpu.s
+
+# target to generate assembly for a file
+src/cpu/cpu.c.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/n64.dir/build.make CMakeFiles/n64.dir/src/cpu/cpu.c.s
+.PHONY : src/cpu/cpu.c.s
+
 src/main.o: src/main.c.o
 .PHONY : src/main.o
 
@@ -153,6 +201,54 @@ src/main.c.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/n64.dir/build.make CMakeFiles/n64.dir/src/main.c.s
 .PHONY : src/main.c.s
 
+src/memory/bus.o: src/memory/bus.c.o
+.PHONY : src/memory/bus.o
+
+# target to build an object file
+src/memory/bus.c.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/n64.dir/build.make CMakeFiles/n64.dir/src/memory/bus.c.o
+.PHONY : src/memory/bus.c.o
+
+src/memory/bus.i: src/memory/bus.c.i
+.PHONY : src/memory/bus.i
+
+# target to preprocess a source file
+src/memory/bus.c.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/n64.dir/build.make CMakeFiles/n64.dir/src/memory/bus.c.i
+.PHONY : src/memory/bus.c.i
+
+src/memory/bus.s: src/memory/bus.c.s
+.PHONY : src/memory/bus.s
+
+# target to generate assembly for a file
+src/memory/bus.c.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/n64.dir/build.make CMakeFiles/n64.dir/src/memory/bus.c.s
+.PHONY : src/memory/bus.c.s
+
+src/memory/memory.o: src/memory/memory.c.o
+.PHONY : src/memory/memory.o
+
+# target to build an object file
+src/memory/memory.c.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/n64.dir/build.make CMakeFiles/n64.dir/src/memory/memory.c.o
+.PHONY : src/memory/memory.c.o
+
+src/memory/memory.i: src/memory/memory.c.i
+.PHONY : src/memory/memory.i
+
+# target to preprocess a source file
+src/memory/memory.c.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/n64.dir/build.make CMakeFiles/n64.dir/src/memory/memory.c.i
+.PHONY : src/memory/memory.c.i
+
+src/memory/memory.s: src/memory/memory.c.s
+.PHONY : src/memory/memory.s
+
+# target to generate assembly for a file
+src/memory/memory.c.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/n64.dir/build.make CMakeFiles/n64.dir/src/memory/memory.c.s
+.PHONY : src/memory/memory.c.s
+
 # Help Target
 help:
 	@echo "The following are some of the valid targets for this Makefile:"
@@ -162,9 +258,21 @@ help:
 	@echo "... edit_cache"
 	@echo "... rebuild_cache"
 	@echo "... n64"
+	@echo "... src/cartridge/cartridge.o"
+	@echo "... src/cartridge/cartridge.i"
+	@echo "... src/cartridge/cartridge.s"
+	@echo "... src/cpu/cpu.o"
+	@echo "... src/cpu/cpu.i"
+	@echo "... src/cpu/cpu.s"
 	@echo "... src/main.o"
 	@echo "... src/main.i"
 	@echo "... src/main.s"
+	@echo "... src/memory/bus.o"
+	@echo "... src/memory/bus.i"
+	@echo "... src/memory/bus.s"
+	@echo "... src/memory/memory.o"
+	@echo "... src/memory/memory.i"
+	@echo "... src/memory/memory.s"
 .PHONY : help
 
 

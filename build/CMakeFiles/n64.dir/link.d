@@ -3,6 +3,10 @@ n64: \
   /usr/lib/gcc/x86_64-linux-gnu/15/../../../x86_64-linux-gnu/crti.o \
   /usr/lib/gcc/x86_64-linux-gnu/15/crtbeginS.o \
   CMakeFiles/n64.dir/src/main.c.o \
+  CMakeFiles/n64.dir/src/cpu/cpu.c.o \
+  CMakeFiles/n64.dir/src/memory/memory.c.o \
+  CMakeFiles/n64.dir/src/memory/bus.c.o \
+  CMakeFiles/n64.dir/src/cartridge/cartridge.c.o \
   /usr/lib/x86_64-linux-gnu/libSDL2.so \
   /usr/lib/gcc/x86_64-linux-gnu/15/libgcc.a \
   /usr/lib/gcc/x86_64-linux-gnu/15/libgcc_s.so \
@@ -104,6 +108,14 @@ n64: \
 /usr/lib/gcc/x86_64-linux-gnu/15/crtbeginS.o:
 
 CMakeFiles/n64.dir/src/main.c.o:
+
+CMakeFiles/n64.dir/src/cpu/cpu.c.o:
+
+CMakeFiles/n64.dir/src/memory/memory.c.o:
+
+CMakeFiles/n64.dir/src/memory/bus.c.o:
+
+CMakeFiles/n64.dir/src/cartridge/cartridge.c.o:
 
 /usr/lib/x86_64-linux-gnu/libSDL2.so:
 

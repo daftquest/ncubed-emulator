@@ -13,6 +13,10 @@ pkg_check_modules(SDL2 REQUIRED IMPORTED_TARGET sdl2)
 # Collect source files
 add_executable(n64
     src/main.c
+    src/cpu/cpu.c
+    src/memory/memory.c
+    src/memory/bus.c
+    src/cartridge/cartridge.c
 )
 
 # Link SDL2

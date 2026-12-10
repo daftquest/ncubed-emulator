@@ -206,4 +206,13 @@ CMakeFiles/n64.dir/src/main.c.o: /home/beedoc/n64-emulator/src/main.c \
  /usr/include/SDL2/SDL_render.h /usr/include/SDL2/SDL_shape.h \
  /usr/include/SDL2/SDL_system.h /usr/include/SDL2/SDL_timer.h \
  /usr/include/SDL2/SDL_version.h /usr/include/SDL2/SDL_locale.h \
- /usr/include/SDL2/SDL_misc.h
+ /usr/include/SDL2/SDL_misc.h /usr/include/assert.h \
+ /home/beedoc/n64-emulator/src/cpu/cpu.h \
+ /usr/lib/gcc/x86_64-linux-gnu/15/include/stdbool.h \
+ /home/beedoc/n64-emulator/src/cpu/../memory/memory.h \
+ /home/beedoc/n64-emulator/src/cpu/../memory/bus.h \
+ /home/beedoc/n64-emulator/src/cpu/../memory/memory.h \
+ /home/beedoc/n64-emulator/src/cpu/../memory/../cartridge/cartridge.h \
+ /home/beedoc/n64-emulator/src/memory/memory.h \
+ /home/beedoc/n64-emulator/src/memory/bus.h \
+ /home/beedoc/n64-emulator/src/cartridge/cartridge.h

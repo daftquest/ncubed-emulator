@@ -86,19 +86,83 @@ CMakeFiles/n64.dir/src/main.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling C source to assembly CMakeFiles/n64.dir/src/main.c.s"
 	/usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/beedoc/n64-emulator/src/main.c -o CMakeFiles/n64.dir/src/main.c.s
 
+CMakeFiles/n64.dir/src/cpu/cpu.c.o: CMakeFiles/n64.dir/flags.make
+CMakeFiles/n64.dir/src/cpu/cpu.c.o: /home/beedoc/n64-emulator/src/cpu/cpu.c
+CMakeFiles/n64.dir/src/cpu/cpu.c.o: CMakeFiles/n64.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/beedoc/n64-emulator/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Building C object CMakeFiles/n64.dir/src/cpu/cpu.c.o"
+	/usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT CMakeFiles/n64.dir/src/cpu/cpu.c.o -MF CMakeFiles/n64.dir/src/cpu/cpu.c.o.d -o CMakeFiles/n64.dir/src/cpu/cpu.c.o -c /home/beedoc/n64-emulator/src/cpu/cpu.c
+
+CMakeFiles/n64.dir/src/cpu/cpu.c.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing C source to CMakeFiles/n64.dir/src/cpu/cpu.c.i"
+	/usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/beedoc/n64-emulator/src/cpu/cpu.c > CMakeFiles/n64.dir/src/cpu/cpu.c.i
+
+CMakeFiles/n64.dir/src/cpu/cpu.c.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling C source to assembly CMakeFiles/n64.dir/src/cpu/cpu.c.s"
+	/usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/beedoc/n64-emulator/src/cpu/cpu.c -o CMakeFiles/n64.dir/src/cpu/cpu.c.s
+
+CMakeFiles/n64.dir/src/memory/memory.c.o: CMakeFiles/n64.dir/flags.make
+CMakeFiles/n64.dir/src/memory/memory.c.o: /home/beedoc/n64-emulator/src/memory/memory.c
+CMakeFiles/n64.dir/src/memory/memory.c.o: CMakeFiles/n64.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/beedoc/n64-emulator/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_3) "Building C object CMakeFiles/n64.dir/src/memory/memory.c.o"
+	/usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT CMakeFiles/n64.dir/src/memory/memory.c.o -MF CMakeFiles/n64.dir/src/memory/memory.c.o.d -o CMakeFiles/n64.dir/src/memory/memory.c.o -c /home/beedoc/n64-emulator/src/memory/memory.c
+
+CMakeFiles/n64.dir/src/memory/memory.c.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing C source to CMakeFiles/n64.dir/src/memory/memory.c.i"
+	/usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/beedoc/n64-emulator/src/memory/memory.c > CMakeFiles/n64.dir/src/memory/memory.c.i
+
+CMakeFiles/n64.dir/src/memory/memory.c.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling C source to assembly CMakeFiles/n64.dir/src/memory/memory.c.s"
+	/usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/beedoc/n64-emulator/src/memory/memory.c -o CMakeFiles/n64.dir/src/memory/memory.c.s
+
+CMakeFiles/n64.dir/src/memory/bus.c.o: CMakeFiles/n64.dir/flags.make
+CMakeFiles/n64.dir/src/memory/bus.c.o: /home/beedoc/n64-emulator/src/memory/bus.c
+CMakeFiles/n64.dir/src/memory/bus.c.o: CMakeFiles/n64.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/beedoc/n64-emulator/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_4) "Building C object CMakeFiles/n64.dir/src/memory/bus.c.o"
+	/usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT CMakeFiles/n64.dir/src/memory/bus.c.o -MF CMakeFiles/n64.dir/src/memory/bus.c.o.d -o CMakeFiles/n64.dir/src/memory/bus.c.o -c /home/beedoc/n64-emulator/src/memory/bus.c
+
+CMakeFiles/n64.dir/src/memory/bus.c.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing C source to CMakeFiles/n64.dir/src/memory/bus.c.i"
+	/usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/beedoc/n64-emulator/src/memory/bus.c > CMakeFiles/n64.dir/src/memory/bus.c.i
+
+CMakeFiles/n64.dir/src/memory/bus.c.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling C source to assembly CMakeFiles/n64.dir/src/memory/bus.c.s"
+	/usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/beedoc/n64-emulator/src/memory/bus.c -o CMakeFiles/n64.dir/src/memory/bus.c.s
+
+CMakeFiles/n64.dir/src/cartridge/cartridge.c.o: CMakeFiles/n64.dir/flags.make
+CMakeFiles/n64.dir/src/cartridge/cartridge.c.o: /home/beedoc/n64-emulator/src/cartridge/cartridge.c
+CMakeFiles/n64.dir/src/cartridge/cartridge.c.o: CMakeFiles/n64.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/beedoc/n64-emulator/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_5) "Building C object CMakeFiles/n64.dir/src/cartridge/cartridge.c.o"
+	/usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT CMakeFiles/n64.dir/src/cartridge/cartridge.c.o -MF CMakeFiles/n64.dir/src/cartridge/cartridge.c.o.d -o CMakeFiles/n64.dir/src/cartridge/cartridge.c.o -c /home/beedoc/n64-emulator/src/cartridge/cartridge.c
+
+CMakeFiles/n64.dir/src/cartridge/cartridge.c.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing C source to CMakeFiles/n64.dir/src/cartridge/cartridge.c.i"
+	/usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/beedoc/n64-emulator/src/cartridge/cartridge.c > CMakeFiles/n64.dir/src/cartridge/cartridge.c.i
+
+CMakeFiles/n64.dir/src/cartridge/cartridge.c.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling C source to assembly CMakeFiles/n64.dir/src/cartridge/cartridge.c.s"
+	/usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/beedoc/n64-emulator/src/cartridge/cartridge.c -o CMakeFiles/n64.dir/src/cartridge/cartridge.c.s
+
 # Object files for target n64
 n64_OBJECTS = \
-"CMakeFiles/n64.dir/src/main.c.o"
+"CMakeFiles/n64.dir/src/main.c.o" \
+"CMakeFiles/n64.dir/src/cpu/cpu.c.o" \
+"CMakeFiles/n64.dir/src/memory/memory.c.o" \
+"CMakeFiles/n64.dir/src/memory/bus.c.o" \
+"CMakeFiles/n64.dir/src/cartridge/cartridge.c.o"
 
 # External object files for target n64
 n64_EXTERNAL_OBJECTS =
 
 n64: CMakeFiles/n64.dir/src/main.c.o
+n64: CMakeFiles/n64.dir/src/cpu/cpu.c.o
+n64: CMakeFiles/n64.dir/src/memory/memory.c.o
+n64: CMakeFiles/n64.dir/src/memory/bus.c.o
+n64: CMakeFiles/n64.dir/src/cartridge/cartridge.c.o
 n64: CMakeFiles/n64.dir/build.make
 n64: CMakeFiles/n64.dir/compiler_depend.ts
 n64: /usr/lib/x86_64-linux-gnu/libSDL2.so
 n64: CMakeFiles/n64.dir/link.txt
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=/home/beedoc/n64-emulator/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Linking C executable n64"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=/home/beedoc/n64-emulator/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_6) "Linking C executable n64"
 	$(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/n64.dir/link.txt --verbose=$(VERBOSE)
 
 # Rule to build all files generated by this target.
