@@ -9,13 +9,22 @@ void cpu_init(struct CPU *cpu) {
     for (int i = 0; i < 32; i++) {
         cpu->registers[i] = 0;
     }
+
     cpu->pc = 0;
+    cpu->current_instruction_address = 0;
     cpu->exception_occurred = false;
     cpu->branch_pending = false;
     cpu->branch_target = 0;
     cpu->branch_likely_pending = false;
     cpu->hi = 0;
     cpu->lo = 0;
+
+    cpu->branch_instruction_address = 0;
+    cpu->instruction_in_delay_slot = false;
+
+    for (int i = 0; i < 32; i++) {
+        cpu->cop0_registers[i] = 0;
+    }
 }
 
 uint32_t cpu_fetch_instruction(struct CPU *cpu, struct Bus *bus) {
@@ -23,6 +32,8 @@ uint32_t cpu_fetch_instruction(struct CPU *cpu, struct Bus *bus) {
     if (cpu == NULL || bus == NULL) {
         return 0;
     }
+
+    cpu->current_instruction_address = cpu->pc;
 
     uint32_t inst = bus_read32(bus, (uint32_t)cpu->pc);
     cpu->pc += 4;
@@ -62,7 +73,37 @@ static bool sub_overflow_32(uint32_t a, uint32_t b, uint32_t result) {
     return (!a_negative && b_negative && result_negative) || (a_negative && !b_negative && !result_negative);
 }
 
+void cpu_raise_exception(struct CPU *cpu, enum ExceptionCode code) {
+    if (cpu == NULL) {
+        return;
+    }
+
+    if ((cpu->cop0_registers[COP0_STATUS] & STATUS_EXL) == 0) {
+
+        if (cpu->instruction_in_delay_slot) {
+            cpu->cop0_registers[COP0_EPC] = cpu->branch_instruction_address;
+            cpu->cop0_registers[COP0_CAUSE] |= CAUSE_BD;
+        } else {
+            cpu->cop0_registers[COP0_EPC] = cpu->current_instruction_address;
+            cpu->cop0_registers[COP0_CAUSE] &= ~CAUSE_BD;
+        }
+    }
+
+    cpu->cop0_registers[COP0_CAUSE] &= ~CAUSE_EXCCODE;
+    cpu->cop0_registers[COP0_CAUSE] |= ((uint64_t)code << 2);
+    cpu->cop0_registers[COP0_STATUS] |= STATUS_EXL;
+    
+    cpu->branch_pending = false;
+    cpu->branch_likely_pending = false;
+    cpu->instruction_in_delay_slot = false;
+
+    cpu->pc = EXCEPTION_VECTOR;
+    cpu->exception_occurred = true;
+}
+
 void cpu_execute_instruction(struct CPU *cpu, struct Bus *bus, struct DecodedInstruction instruction) {
+
+    cpu->exception_occurred = false;
 
     if (cpu == NULL) {
         return;
@@ -70,6 +111,9 @@ void cpu_execute_instruction(struct CPU *cpu, struct Bus *bus, struct DecodedIns
 
     bool was_branch_pending = cpu->branch_pending;
     uint64_t pending_target = cpu->branch_target;
+
+    cpu->instruction_in_delay_slot = was_branch_pending;
+    cpu->branch_instruction_address = cpu->current_instruction_address - 4;
 
     if (was_branch_pending) {
         cpu->branch_pending = false;
@@ -188,6 +232,20 @@ void cpu_execute_instruction(struct CPU *cpu, struct Bus *bus, struct DecodedIns
                     break;
                 }
 
+                case 12: {
+                    // SYSCALL
+                    cpu_raise_exception(cpu, EXCEPTION_SYSCALL);
+
+                    break;
+                }
+
+                case 13: {
+                    // BREAK
+                    cpu_raise_exception(cpu, EXCEPTION_BREAKPOINT);
+
+                    break;
+                }
+
                 case 16: {
                     // MFHI (Move from HI)
                     cpu->registers[instruction.rd] = cpu->hi;
@@ -280,11 +338,12 @@ void cpu_execute_instruction(struct CPU *cpu, struct Bus *bus, struct DecodedIns
                     uint32_t b = cpu->registers[instruction.rt];
                     uint32_t result = a + b;
 
-                    cpu->exception_occurred = add_overflow_32(a, b, result);
-
-                    if (!cpu->exception_occurred) {
-                        cpu->registers[instruction.rd] = (int64_t)(int32_t)result;
+                    if (add_overflow_32(a, b, result)) {
+                        cpu_raise_exception(cpu, EXCEPTION_OVERFLOW);
+                        break;
                     }
+
+                    cpu->registers[instruction.rd] = (int64_t)(int32_t)result;
 
                     break;
                 }
@@ -306,11 +365,13 @@ void cpu_execute_instruction(struct CPU *cpu, struct Bus *bus, struct DecodedIns
                     uint32_t b = (uint32_t)cpu->registers[instruction.rt];
                     uint32_t result = a - b;
 
-                    cpu->exception_occurred = sub_overflow_32(a, b, result);
-
-                    if (!cpu->exception_occurred) {
-                        cpu->registers[instruction.rd] = (int64_t)(int32_t)result;
+                    if (sub_overflow_32(a, b, result)) {
+                        cpu_raise_exception(cpu, EXCEPTION_OVERFLOW);
+                        break;
                     }
+
+                    cpu->registers[instruction.rd] = (int64_t)(int32_t)result;
+                
                     break;
                 }
 
@@ -388,6 +449,7 @@ void cpu_execute_instruction(struct CPU *cpu, struct Bus *bus, struct DecodedIns
                 }
 
                 default: {
+                    cpu_raise_exception(cpu, EXCEPTION_RESERVED_INSTRUCTION);
                     break;
                 }
             }
@@ -561,16 +623,16 @@ void cpu_execute_instruction(struct CPU *cpu, struct Bus *bus, struct DecodedIns
         case 8: {
             // ADDI
             int16_t immediate = (int16_t)instruction.immediate;
-
             uint32_t a = (uint32_t)cpu->registers[instruction.rs];
             uint32_t b = (uint32_t)(int32_t)immediate;
             uint32_t result = a + b;
 
-            cpu->exception_occurred = add_overflow_32(a, b, result);
-
-            if (!cpu->exception_occurred) {
-                cpu->registers[instruction.rt] = (int64_t)(int32_t)result;
+            if (add_overflow_32(a, b, result)) {
+                cpu_raise_exception(cpu, EXCEPTION_OVERFLOW);
+                break;
             }
+
+            cpu->registers[instruction.rt] = (int64_t)(int32_t)result;
 
             break;
         }
@@ -655,6 +717,26 @@ void cpu_execute_instruction(struct CPU *cpu, struct Bus *bus, struct DecodedIns
             break;
         }
 
+        case 16: {
+            // MFC0, MTC0
+            switch (instruction.rs) {
+                case 0: {
+                    // MFC0 (Move From COP0)
+                    cpu->registers[instruction.rt] = (int64_t)(int32_t)cpu->cop0_registers[instruction.rd];
+
+                    break;
+                }
+
+                case 4: {
+                    // MTC0 (Move to COP0)
+                    cpu->cop0_registers[instruction.rd] = (uint32_t)cpu->registers[instruction.rt];
+                    break;
+                }
+            }
+
+            break;
+        }
+
         case 32: {
             // LB (Load Signed Byte)
             uint32_t address = (uint32_t)cpu->registers[instruction.rs] + (int16_t)instruction.immediate;
@@ -667,6 +749,13 @@ void cpu_execute_instruction(struct CPU *cpu, struct Bus *bus, struct DecodedIns
         case 33: {
             // LH (Load Halfword)
             uint32_t address = (uint32_t)cpu->registers[instruction.rs] + (int16_t)instruction.immediate;
+
+            if (address & 0x1) {
+                cpu->cop0_registers[COP0_BADVADDR] = address;
+                cpu_raise_exception(cpu, EXCEPTION_ADDRESS_LOAD);
+                break;
+            }
+
             uint16_t value = bus_read16(bus, address);
             cpu->registers[instruction.rt] = (int64_t)(int16_t)value;
 
@@ -676,6 +765,13 @@ void cpu_execute_instruction(struct CPU *cpu, struct Bus *bus, struct DecodedIns
         case 35: {
             // LW (Load Word)
             uint32_t address = (uint32_t)cpu->registers[instruction.rs] + (int16_t)instruction.immediate;
+
+            if (address & 0x3) {
+                cpu->cop0_registers[COP0_BADVADDR] = address;
+                cpu_raise_exception(cpu, EXCEPTION_ADDRESS_LOAD);
+                break;
+            }
+
             uint32_t value = bus_read32(bus, address);
             cpu->registers[instruction.rt] = (int64_t)(int32_t)value;
 
@@ -694,6 +790,13 @@ void cpu_execute_instruction(struct CPU *cpu, struct Bus *bus, struct DecodedIns
         case 37: {
             // LHU (Load Halfword Unsigned)
             uint32_t address = (uint32_t)cpu->registers[instruction.rs] + (int16_t)instruction.immediate;
+
+            if (address & 0x1) {
+                cpu->cop0_registers[COP0_BADVADDR] = address;
+                cpu_raise_exception(cpu, EXCEPTION_ADDRESS_LOAD);
+                break;
+            }
+
             uint16_t value = bus_read16(bus, address);
             cpu->registers[instruction.rt] = (int64_t)value;
 
@@ -703,6 +806,13 @@ void cpu_execute_instruction(struct CPU *cpu, struct Bus *bus, struct DecodedIns
         case 39: {
             // LWU (Load Word Unsigned)
             uint32_t address = (uint32_t)cpu->registers[instruction.rs] + (int16_t)instruction.immediate;
+
+            if (address & 0x3) {
+                cpu->cop0_registers[COP0_BADVADDR] = address;
+                cpu_raise_exception(cpu, EXCEPTION_ADDRESS_LOAD);
+                break;
+            }
+
             uint32_t value = bus_read32(bus, address);
             cpu->registers[instruction.rt] = (int64_t)value;
 
@@ -721,6 +831,13 @@ void cpu_execute_instruction(struct CPU *cpu, struct Bus *bus, struct DecodedIns
         case 41: {
             // SH (Store Halfword)
             uint32_t address = (uint32_t)cpu->registers[instruction.rs] + (int16_t)instruction.immediate;
+
+            if (address & 0x1) {
+                cpu->cop0_registers[COP0_BADVADDR] = address;
+                cpu_raise_exception(cpu, EXCEPTION_ADDRESS_STORE);
+                break;
+            }
+
             uint64_t value = cpu->registers[instruction.rt];
             bus_write16(bus, address, value);
 
@@ -730,6 +847,13 @@ void cpu_execute_instruction(struct CPU *cpu, struct Bus *bus, struct DecodedIns
         case 43: {
             // SW (Store Word)
             uint32_t address = (uint32_t)cpu->registers[instruction.rs] + (int16_t)instruction.immediate;
+
+            if (address & 0x3) {
+                cpu->cop0_registers[COP0_BADVADDR] = address;
+                cpu_raise_exception(cpu, EXCEPTION_ADDRESS_STORE);
+                break;
+            }
+
             uint64_t value = cpu->registers[instruction.rt];
             bus_write32(bus, address, value);
 
@@ -739,8 +863,15 @@ void cpu_execute_instruction(struct CPU *cpu, struct Bus *bus, struct DecodedIns
         case 55: {
             // LD (Load Doubleword)
             uint32_t address = (uint32_t)cpu->registers[instruction.rs] + (int16_t)instruction.immediate;
+
+            if (address & 0x7) {
+                cpu->cop0_registers[COP0_BADVADDR] = address;
+                cpu_raise_exception(cpu, EXCEPTION_ADDRESS_LOAD);
+                break;
+            }
+
             uint64_t value = bus_read64(bus, address);
-            cpu->registers[instruction.rt] = (int64_t)value;
+            cpu->registers[instruction.rt] = value;
 
             break;
         }
@@ -748,6 +879,13 @@ void cpu_execute_instruction(struct CPU *cpu, struct Bus *bus, struct DecodedIns
         case 63: {
             // SD (Store Doubleword)
             uint32_t address = (uint32_t)cpu->registers[instruction.rs] + (int16_t)instruction.immediate;
+
+            if (address & 0x7) {
+                cpu->cop0_registers[COP0_BADVADDR] = address;
+                cpu_raise_exception(cpu, EXCEPTION_ADDRESS_STORE);
+                break;
+            }
+
             uint64_t value = cpu->registers[instruction.rt];
             bus_write64(bus, address, value);
 
@@ -755,12 +893,21 @@ void cpu_execute_instruction(struct CPU *cpu, struct Bus *bus, struct DecodedIns
         }
         
         default: {
-            // Unsupported
+            cpu_raise_exception(cpu, EXCEPTION_RESERVED_INSTRUCTION);
             break;
         }
     }
 
+    if (cpu->branch_pending && !was_branch_pending) {
+        cpu->branch_instruction_address = cpu->current_instruction_address;
+    }
+
     cpu->registers[0] = 0;
+
+    if (cpu->exception_occurred) {
+        cpu->registers[0] = 0;
+        return;
+    }
 
     if (was_branch_pending) {
         cpu->pc = pending_target;

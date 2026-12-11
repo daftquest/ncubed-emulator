@@ -6,6 +6,291 @@
 #include "../src/memory/bus.h"
 #include "../src/cartridge/cartridge.h"
 
+void test_cpu_raise_exception(void) {
+    struct CPU cpu;
+    cpu_init(&cpu);
+
+    cpu.current_instruction_address = 0x80001000;
+
+    cpu_raise_exception(&cpu, EXCEPTION_SYSCALL);
+
+    assert(cpu.cop0_registers[COP0_EPC] == 0x80001000);
+    assert(((cpu.cop0_registers[COP0_CAUSE] & CAUSE_EXCCODE) >> 2)
+           == EXCEPTION_SYSCALL);
+    assert((cpu.cop0_registers[COP0_STATUS] & STATUS_EXL) != 0);
+    assert(cpu.pc == EXCEPTION_VECTOR);
+    assert(cpu.exception_occurred == true);
+}
+
+void test_cpu_delay_slot_exception(void) {
+    struct CPU cpu;
+    cpu_init(&cpu);
+
+    cpu.current_instruction_address = 0x80001000;
+    cpu.branch_instruction_address = 0x80001000;
+    cpu.instruction_in_delay_slot = true;
+
+    cpu_raise_exception(&cpu, EXCEPTION_OVERFLOW);
+
+    assert(cpu.cop0_registers[COP0_EPC] == 0x80001000);
+    assert((cpu.cop0_registers[COP0_CAUSE] & CAUSE_BD) != 0);
+
+    assert(((cpu.cop0_registers[COP0_CAUSE] & CAUSE_EXCCODE) >> 2)
+           == EXCEPTION_OVERFLOW);
+
+    assert(cpu.pc == EXCEPTION_VECTOR);
+}
+
+void test_cpu_nested_exception(void) {
+    struct CPU cpu;
+    cpu_init(&cpu);
+
+    // Simulate an existing exception.
+    cpu.cop0_registers[COP0_STATUS] |= STATUS_EXL;
+    cpu.cop0_registers[COP0_EPC] = 0x80001000;
+
+    // Raise another exception.
+    cpu.current_instruction_address = 0x80002000;
+    cpu_raise_exception(&cpu, EXCEPTION_BREAKPOINT);
+
+    // Original EPC should remain unchanged.
+    assert(cpu.cop0_registers[COP0_EPC] == 0x80001000);
+
+    // New exception code should still be recorded.
+    assert(((cpu.cop0_registers[COP0_CAUSE] & CAUSE_EXCCODE) >> 2)
+           == EXCEPTION_BREAKPOINT);
+
+    // Exception handler address should be selected again.
+    assert(cpu.pc == EXCEPTION_VECTOR);
+}
+
+void test_cpu_syscall(void) {
+    struct CPU cpu;
+    cpu_init(&cpu);
+
+    cpu.current_instruction_address = 0x80001000;
+
+    struct DecodedInstruction instruction = {0};
+    instruction.opcode = 0;
+    instruction.funct = 12;
+
+    cpu_execute_instruction(&cpu, NULL, instruction);
+
+    assert(cpu.exception_occurred == true);
+    assert(cpu.pc == EXCEPTION_VECTOR);
+
+    assert(cpu.cop0_registers[COP0_EPC] == 0x80001000);
+
+    assert(((cpu.cop0_registers[COP0_CAUSE] & CAUSE_EXCCODE) >> 2)
+           == EXCEPTION_SYSCALL);
+}
+
+void test_cpu_break(void) {
+    struct CPU cpu;
+    cpu_init(&cpu);
+
+    cpu.current_instruction_address = 0x80002000;
+
+    struct DecodedInstruction instruction = {0};
+    instruction.opcode = 0;
+    instruction.funct = 13;
+
+    cpu_execute_instruction(&cpu, NULL, instruction);
+
+    assert(cpu.exception_occurred == true);
+    assert(cpu.pc == EXCEPTION_VECTOR);
+
+    assert(cpu.cop0_registers[COP0_EPC] == 0x80002000);
+
+    assert(((cpu.cop0_registers[COP0_CAUSE] & CAUSE_EXCCODE) >> 2)
+           == EXCEPTION_BREAKPOINT);
+}
+
+void test_cpu_add_overflow(void) {
+    struct CPU cpu;
+    cpu_init(&cpu);
+
+    cpu.current_instruction_address = 0x80003000;
+
+    // INT32_MAX + 1 causes signed overflow.
+    cpu.registers[1] = 0x7FFFFFFF;
+    cpu.registers[2] = 1;
+
+    struct DecodedInstruction instruction = {0};
+    instruction.opcode = 0;
+    instruction.rs = 1;
+    instruction.rt = 2;
+    instruction.rd = 3;
+    instruction.funct = 32;
+
+    cpu_execute_instruction(&cpu, NULL, instruction);
+
+    assert(cpu.exception_occurred == true);
+    assert(cpu.cop0_registers[COP0_EPC] == 0x80003000);
+    assert(cpu.pc == EXCEPTION_VECTOR);
+
+    assert(((cpu.cop0_registers[COP0_CAUSE] & CAUSE_EXCCODE) >> 2)
+           == EXCEPTION_OVERFLOW);
+}
+
+void test_cpu_sub_overflow(void) {
+    struct CPU cpu;
+    cpu_init(&cpu);
+
+    cpu.current_instruction_address = 0x80004000;
+
+    cpu.registers[1] = 0x80000000;
+    cpu.registers[2] = 1;
+
+    struct DecodedInstruction instruction = {0};
+    instruction.opcode = 0;
+    instruction.rs = 1;
+    instruction.rt = 2;
+    instruction.rd = 3;
+    instruction.funct = 34;
+
+    cpu_execute_instruction(&cpu, NULL, instruction);
+
+    assert(cpu.exception_occurred == true);
+    assert(cpu.cop0_registers[COP0_EPC] == 0x80004000);
+    assert(cpu.pc == EXCEPTION_VECTOR);
+
+    assert(((cpu.cop0_registers[COP0_CAUSE] & CAUSE_EXCCODE) >> 2)
+           == EXCEPTION_OVERFLOW);
+
+    assert(cpu.registers[3] == 0);
+}
+
+void test_cpu_addi_overflow(void) {
+    struct CPU cpu;
+    cpu_init(&cpu);
+
+    cpu.current_instruction_address = 0x80005000;
+
+    // INT32_MAX + 1 causes signed overflow.
+    cpu.registers[1] = 0x7FFFFFFF;
+
+    struct DecodedInstruction instruction = {0};
+    instruction.opcode = 8;
+    instruction.rs = 1;
+    instruction.rt = 2;
+    instruction.immediate = 1;
+
+    cpu_execute_instruction(&cpu, NULL, instruction);
+
+    assert(cpu.exception_occurred == true);
+    assert(cpu.cop0_registers[COP0_EPC] == 0x80005000);
+    assert(cpu.pc == EXCEPTION_VECTOR);
+
+    assert(((cpu.cop0_registers[COP0_CAUSE] & CAUSE_EXCCODE) >> 2)
+           == EXCEPTION_OVERFLOW);
+
+    assert(cpu.registers[2] == 0);
+}
+
+void test_cpu_reserved_instruction(void) {
+    struct CPU cpu;
+    cpu_init(&cpu);
+
+    cpu.current_instruction_address = 0x80006000;
+
+    struct DecodedInstruction instruction = {0};
+
+    instruction.opcode = 30;
+
+    cpu_execute_instruction(&cpu, NULL, instruction);
+
+    assert(cpu.exception_occurred == true);
+    assert(cpu.pc == EXCEPTION_VECTOR);
+    assert(cpu.cop0_registers[COP0_EPC] == 0x80006000);
+
+    assert(((cpu.cop0_registers[COP0_CAUSE] & CAUSE_EXCCODE) >> 2)
+           == EXCEPTION_RESERVED_INSTRUCTION);
+}
+
+void test_cpu_reserved_rtype(void) {
+    struct CPU cpu;
+    cpu_init(&cpu);
+
+    cpu.current_instruction_address = 0x80007000;
+
+    struct DecodedInstruction instruction = {0};
+    instruction.opcode = 0;
+    instruction.funct = 63;
+
+    cpu_execute_instruction(&cpu, NULL, instruction);
+
+    assert(cpu.exception_occurred == true);
+    assert(cpu.pc == EXCEPTION_VECTOR);
+    assert(cpu.cop0_registers[COP0_EPC] == 0x80007000);
+
+    assert(((cpu.cop0_registers[COP0_CAUSE] & CAUSE_EXCCODE) >> 2)
+           == EXCEPTION_RESERVED_INSTRUCTION);
+}
+
+void test_cpu_lw_address_error(void) {
+    struct CPU cpu;
+    struct Bus bus;
+
+    cpu_init(&cpu);
+    bus_init(&bus);
+
+    cpu.registers[1] = 0x100;
+    cpu.current_instruction_address = 0x80000000;
+
+    struct DecodedInstruction instruction = {
+        .opcode = 35,
+        .rs = 1,
+        .rt = 2,
+        .immediate = 1
+    };
+
+    cpu_execute_instruction(&cpu, &bus, instruction);
+
+    assert(cpu.exception_occurred == true);
+    assert(cpu.cop0_registers[COP0_BADVADDR] == 0x101);
+    assert(cpu.cop0_registers[COP0_EPC] == 0x80000000);
+    assert(cpu.pc == EXCEPTION_VECTOR);
+
+    bus_destroy(&bus);
+}
+
+void test_address_error(uint8_t opcode, enum ExceptionCode expected_exception) {
+    struct CPU cpu;
+    struct Bus bus;
+
+    cpu_init(&cpu);
+    bus_init(&bus);
+
+    // Set up an address that is not properly aligned
+    cpu.registers[1] = 0x100;
+    cpu.current_instruction_address = 0x80000000;
+
+    struct DecodedInstruction instruction = {
+        .opcode = opcode,
+        .rs = 1,
+        .rt = 2,
+        .immediate = 1
+    };
+
+    cpu_execute_instruction(&cpu, &bus, instruction);
+
+    // Verify exception occurred
+    assert(cpu.exception_occurred == true);
+
+    // Verify BadVAddr contains the attempted address
+    assert(cpu.cop0_registers[COP0_BADVADDR] == 0x101);
+
+    // Verify exception code
+    assert((cpu.cop0_registers[COP0_CAUSE] & CAUSE_EXCCODE)
+           == ((uint64_t)expected_exception << 2));
+
+    // Verify exception vector
+    assert(cpu.pc == EXCEPTION_VECTOR);
+
+    bus_destroy(&bus);
+}
+
 int main(void) {
     struct CPU cpu;
     cpu_init(&cpu);
@@ -1179,6 +1464,65 @@ int main(void) {
 
     assert(bus_read64(&bus, 104) == 0x123456789ABCDEF0ULL);
 
+    // Test MFC0
+    cpu_init(&cpu);
+
+    cpu.cop0_registers[COP0_STATUS] = 0x12345678;
+
+    decoded = cpu_decode_instruction(0x40096000);
+    cpu_execute_instruction(&cpu, &bus, decoded);
+
+    assert(cpu.registers[9] == 0x12345678);
+
+    // Test MTC0
+    cpu_init(&cpu);
+
+    cpu.registers[8] = 0x12345678;
+
+    decoded = cpu_decode_instruction(0x40886000);
+    cpu_execute_instruction(&cpu, &bus, decoded);
+
+    assert(cpu.cop0_registers[COP0_STATUS] == 0x12345678);
+
+    // Test MFC0 sign extension
+    cpu_init(&cpu);
+
+    cpu.cop0_registers[COP0_STATUS] = 0x80000000;
+
+    decoded = cpu_decode_instruction(0x40096000);
+    cpu_execute_instruction(&cpu, &bus, decoded);
+
+    assert(cpu.registers[9] == 0xFFFFFFFF80000000ULL);
+
+    // Test MTC0 truncation
+    cpu_init(&cpu);
+
+    cpu.registers[8] = 0x12345678ABCDEF01ULL;
+
+    decoded = cpu_decode_instruction(0x40886000);
+    cpu_execute_instruction(&cpu, &bus, decoded);
+
+    assert(cpu.cop0_registers[COP0_STATUS] == 0xABCDEF01);
+
+    test_cpu_raise_exception();
+    test_cpu_delay_slot_exception();
+    test_cpu_nested_exception();
+    test_cpu_syscall();
+    test_cpu_break();
+    test_cpu_add_overflow();
+    test_cpu_sub_overflow();
+    test_cpu_addi_overflow();
+    test_cpu_reserved_instruction();
+    test_cpu_reserved_rtype();
+    test_cpu_lw_address_error();
+
+    test_address_error(33, EXCEPTION_ADDRESS_LOAD);
+    test_address_error(37, EXCEPTION_ADDRESS_LOAD);
+    test_address_error(43, EXCEPTION_ADDRESS_STORE);
+    test_address_error(41, EXCEPTION_ADDRESS_STORE);
+    test_address_error(55, EXCEPTION_ADDRESS_LOAD);
+    test_address_error(39, EXCEPTION_ADDRESS_LOAD);
+    test_address_error(63, EXCEPTION_ADDRESS_STORE);
 
     printf("All CPU tests passed!\n");
     bus_destroy(&bus);
