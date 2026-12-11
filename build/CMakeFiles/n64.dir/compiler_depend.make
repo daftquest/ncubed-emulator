@@ -104,13 +104,6 @@ CMakeFiles/n64.dir/src/cpu/cpu.c.o: /home/beedoc/n64-emulator/src/cpu/cpu.c \
   /usr/lib/gcc/x86_64-linux-gnu/15/include/stdint.h
 
 CMakeFiles/n64.dir/src/main.c.o: /home/beedoc/n64-emulator/src/main.c \
-  /home/beedoc/n64-emulator/src/cartridge/cartridge.h \
-  /home/beedoc/n64-emulator/src/cartridge/cartridge.h \
-  /home/beedoc/n64-emulator/src/memory/bus.h \
-  /home/beedoc/n64-emulator/src/memory/memory.h \
-  /home/beedoc/n64-emulator/src/cpu/cpu.h \
-  /home/beedoc/n64-emulator/src/memory/bus.h \
-  /home/beedoc/n64-emulator/src/memory/memory.h \
   /usr/include/SDL2/SDL.h \
   /usr/include/SDL2/SDL_assert.h \
   /usr/include/SDL2/SDL_atomic.h \
@@ -162,7 +155,6 @@ CMakeFiles/n64.dir/src/main.c.o: /home/beedoc/n64-emulator/src/main.c \
   /usr/include/SDL2/begin_code.h \
   /usr/include/SDL2/close_code.h \
   /usr/include/alloca.h \
-  /usr/include/assert.h \
   /usr/include/ctype.h \
   /usr/include/endian.h \
   /usr/include/features-time64.h \
@@ -335,7 +327,6 @@ CMakeFiles/n64.dir/src/main.c.o: /home/beedoc/n64-emulator/src/main.c \
   /usr/lib/gcc/x86_64-linux-gnu/15/include/sm4intrin.h \
   /usr/lib/gcc/x86_64-linux-gnu/15/include/smmintrin.h \
   /usr/lib/gcc/x86_64-linux-gnu/15/include/stdarg.h \
-  /usr/lib/gcc/x86_64-linux-gnu/15/include/stdbool.h \
   /usr/lib/gcc/x86_64-linux-gnu/15/include/stddef.h \
   /usr/lib/gcc/x86_64-linux-gnu/15/include/stdint.h \
   /usr/lib/gcc/x86_64-linux-gnu/15/include/tbmintrin.h \
@@ -689,8 +680,6 @@ CMakeFiles/n64.dir/src/cartridge/cartridge.c.o:
 
 /usr/lib/x86_64-linux-gnu/Scrt1.o:
 
-/usr/include/assert.h:
-
 /usr/include/SDL2/SDL_joystick.h:
 
 /usr/include/SDL2/SDL_hints.h:
@@ -736,10 +725,6 @@ CMakeFiles/n64.dir/src/cartridge/cartridge.c.o:
 /usr/include/SDL2/SDL_rwops.h:
 
 /usr/include/SDL2/SDL_atomic.h:
-
-/usr/lib/x86_64-linux-gnu/libc.so:
-
-/usr/lib/gcc/x86_64-linux-gnu/15/include/usermsrintrin.h:
 
 /usr/include/SDL2/SDL_locale.h:
 
@@ -820,6 +805,12 @@ CMakeFiles/n64.dir/src/cartridge/cartridge.c.o:
 /usr/include/x86_64-linux-gnu/sys/select.h:
 
 /usr/include/x86_64-linux-gnu/bits/types/__mbstate_t.h:
+
+/usr/include/x86_64-linux-gnu/bits/fp-logb.h:
+
+/usr/lib/gcc/x86_64-linux-gnu/15/include/amxtileintrin.h:
+
+/usr/lib/gcc/x86_64-linux-gnu/15/include/avxvnniint16intrin.h:
 
 /usr/include/x86_64-linux-gnu/bits/stdlib-float.h:
 
@@ -1017,12 +1008,6 @@ CMakeFiles/n64.dir/src/cartridge/cartridge.c.o:
 
 /usr/lib/gcc/x86_64-linux-gnu/15/include/stdarg.h:
 
-/usr/include/x86_64-linux-gnu/bits/fp-logb.h:
-
-/usr/lib/gcc/x86_64-linux-gnu/15/include/amxtileintrin.h:
-
-/usr/lib/gcc/x86_64-linux-gnu/15/include/avxvnniint16intrin.h:
-
 /usr/include/x86_64-linux-gnu/bits/mathcalls-macros.h:
 
 /usr/include/x86_64-linux-gnu/bits/types/__locale_t.h:
@@ -1206,3 +1191,7 @@ CMakeFiles/n64.dir/src/memory/bus.c.o:
 /usr/lib/gcc/x86_64-linux-gnu/15/include/amxfp16intrin.h:
 
 /usr/lib/gcc/x86_64-linux-gnu/15/include/xtestintrin.h:
+
+/usr/lib/gcc/x86_64-linux-gnu/15/include/usermsrintrin.h:
+
+/usr/lib/x86_64-linux-gnu/libc.so:

@@ -23,7 +23,15 @@ struct DecodedInstruction {
 struct CPU {
     uint64_t registers[32];
     uint64_t pc;
+
     bool exception_occurred;
+    
+    bool branch_pending;
+    uint64_t branch_target;
+    bool branch_likely_pending;
+
+    uint64_t hi;
+    uint64_t lo;
 };
 
 void cpu_init(struct CPU *cpu);
@@ -32,6 +40,6 @@ uint32_t cpu_fetch_instruction(struct CPU *cpu, struct Bus *bus);
 
 struct DecodedInstruction cpu_decode_instruction(uint32_t instruction);
 
-void cpu_execute_instruction(struct CPU *cpu, struct DecodedInstruction instruction);
+void cpu_execute_instruction(struct CPU *cpu, struct Bus *bus, struct DecodedInstruction instruction);
 
 #endif

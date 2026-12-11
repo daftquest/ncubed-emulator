@@ -1,3 +1,4 @@
 /home/beedoc/n64-emulator/build/CMakeFiles/n64.dir
+/home/beedoc/n64-emulator/build/CMakeFiles/test_cpu.dir
 /home/beedoc/n64-emulator/build/CMakeFiles/edit_cache.dir
 /home/beedoc/n64-emulator/build/CMakeFiles/rebuild_cache.dir

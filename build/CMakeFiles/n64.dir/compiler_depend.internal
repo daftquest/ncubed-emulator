@@ -107,13 +107,6 @@ CMakeFiles/n64.dir/src/cpu/cpu.c.o
 
 CMakeFiles/n64.dir/src/main.c.o
  /home/beedoc/n64-emulator/src/main.c
- /home/beedoc/n64-emulator/src/cartridge/cartridge.h
- /home/beedoc/n64-emulator/src/cartridge/cartridge.h
- /home/beedoc/n64-emulator/src/memory/bus.h
- /home/beedoc/n64-emulator/src/memory/memory.h
- /home/beedoc/n64-emulator/src/cpu/cpu.h
- /home/beedoc/n64-emulator/src/memory/bus.h
- /home/beedoc/n64-emulator/src/memory/memory.h
  /usr/include/SDL2/SDL.h
  /usr/include/SDL2/SDL_assert.h
  /usr/include/SDL2/SDL_atomic.h
@@ -165,7 +158,6 @@ CMakeFiles/n64.dir/src/main.c.o
  /usr/include/SDL2/begin_code.h
  /usr/include/SDL2/close_code.h
  /usr/include/alloca.h
- /usr/include/assert.h
  /usr/include/ctype.h
  /usr/include/endian.h
  /usr/include/features-time64.h
@@ -338,7 +330,6 @@ CMakeFiles/n64.dir/src/main.c.o
  /usr/lib/gcc/x86_64-linux-gnu/15/include/sm4intrin.h
  /usr/lib/gcc/x86_64-linux-gnu/15/include/smmintrin.h
  /usr/lib/gcc/x86_64-linux-gnu/15/include/stdarg.h
- /usr/lib/gcc/x86_64-linux-gnu/15/include/stdbool.h
  /usr/lib/gcc/x86_64-linux-gnu/15/include/stddef.h
  /usr/lib/gcc/x86_64-linux-gnu/15/include/stdint.h
  /usr/lib/gcc/x86_64-linux-gnu/15/include/tbmintrin.h

@@ -2,6 +2,7 @@
 #include <stdio.h>
 
 #include "cpu.h"
+#include "../memory/bus.h"
 
 void cpu_init(struct CPU *cpu) {
     
@@ -10,6 +11,11 @@ void cpu_init(struct CPU *cpu) {
     }
     cpu->pc = 0;
     cpu->exception_occurred = false;
+    cpu->branch_pending = false;
+    cpu->branch_target = 0;
+    cpu->branch_likely_pending = false;
+    cpu->hi = 0;
+    cpu->lo = 0;
 }
 
 uint32_t cpu_fetch_instruction(struct CPU *cpu, struct Bus *bus) {
@@ -56,9 +62,28 @@ static bool sub_overflow_32(uint32_t a, uint32_t b, uint32_t result) {
     return (!a_negative && b_negative && result_negative) || (a_negative && !b_negative && !result_negative);
 }
 
-void cpu_execute_instruction(struct CPU *cpu, struct DecodedInstruction instruction) {
+void cpu_execute_instruction(struct CPU *cpu, struct Bus *bus, struct DecodedInstruction instruction) {
 
     if (cpu == NULL) {
+        return;
+    }
+
+    bool was_branch_pending = cpu->branch_pending;
+    uint64_t pending_target = cpu->branch_target;
+
+    if (was_branch_pending) {
+        cpu->branch_pending = false;
+    }
+
+    bool was_branch_likely_pending = cpu->branch_likely_pending;
+
+    if (was_branch_likely_pending) {
+        cpu->branch_likely_pending = false;
+    }
+
+    if (was_branch_likely_pending && !was_branch_pending) {
+        cpu->pc += 4;
+        cpu->registers[0] = 0;
         return;
     }
 
@@ -85,6 +110,167 @@ void cpu_execute_instruction(struct CPU *cpu, struct DecodedInstruction instruct
 
                     cpu->registers[instruction.rd] = (int64_t)(int32_t)result;
 
+                    break;
+                }
+
+                case 3: {
+                    // SRA implementation
+                    uint32_t value = cpu->registers[instruction.rt];
+                    bool is_negative = (value & 0x80000000) != 0;
+
+                    uint32_t result;
+
+                    if (is_negative && instruction.shamt != 0) {
+                        result = (value >> instruction.shamt) | ~((1U << (32 - instruction.shamt)) - 1);
+                    } else {
+                        result = value >> instruction.shamt;
+                    }
+
+                    cpu->registers[instruction.rd] = (int64_t)(int32_t)result;
+
+                    break;
+                }
+
+                case 4: {
+                    // SLLV implementation
+                    uint32_t value = cpu->registers[instruction.rt];
+                    uint32_t result = value << (cpu->registers[instruction.rs] & 0x1F);
+
+                    cpu->registers[instruction.rd] = (int64_t)(int32_t)result;
+
+                    break;
+                }
+
+                case 6: {
+                    // SRLV implementation
+                    uint32_t value = cpu->registers[instruction.rt];
+                    uint32_t result = value >> (cpu->registers[instruction.rs] & 0x1F);
+
+                    cpu->registers[instruction.rd] = (int64_t)(int32_t)result;
+
+                    break;
+                }
+
+                case 7: {
+                    // SRAV implementation
+                    uint32_t value = cpu->registers[instruction.rt];
+                    bool is_negative = (value & 0x80000000) != 0;
+                    uint32_t shift = cpu->registers[instruction.rs] & 0x1F;
+
+                    uint32_t result;
+
+                    if (is_negative && shift != 0) {
+                        result = (value >> shift) | ~((1U << (32 - shift)) - 1);
+                    } else {
+                        result = value >> shift;
+                    }
+
+                    cpu->registers[instruction.rd] = (int64_t)(int32_t)result;
+
+                    break;
+                }
+
+                case 8: {
+                    // JR implementation
+                    cpu->branch_target = cpu->registers[instruction.rs];
+                    cpu->branch_pending = true;
+
+                    break;
+                }
+
+                case 9: {
+                    // JALR implementation
+                    cpu->registers[instruction.rd] = cpu->pc + 4;
+
+                    cpu->branch_target = cpu->registers[instruction.rs];
+                    cpu->branch_pending = true;
+
+                    break;
+                }
+
+                case 16: {
+                    // MFHI (Move from HI)
+                    cpu->registers[instruction.rd] = cpu->hi;
+                    break;
+                }
+
+                case 17: {
+                    // MTHI (Move to HI)
+                    cpu->hi = cpu->registers[instruction.rs];
+                    break;
+                }
+
+                case 18: {
+                    // MFLO (Move from LO)
+                    cpu->registers[instruction.rd] = cpu->lo;
+                    break;
+                }
+
+                case 19: {
+                    // MTLO (Move to LO)
+                    cpu->lo = cpu->registers[instruction.rs];
+                    break;
+                }
+
+                case 24: {
+                    // MULT (Signed Multiply)
+
+                    int32_t a = (int32_t)cpu->registers[instruction.rs];
+                    int32_t b = (int32_t)cpu->registers[instruction.rt];
+
+                    int64_t result = (int64_t)a * b;
+
+                    cpu->lo = (uint32_t)result;
+                    cpu->hi = (uint32_t)(result >> 32);
+
+                    break;
+                }
+
+                case 25: {
+                    // MULTU (Unsigned Multiply)
+
+                    uint32_t a = (uint32_t)cpu->registers[instruction.rs];
+                    uint32_t b = (uint32_t)cpu->registers[instruction.rt];
+
+                    uint64_t result = (uint64_t)a * b;
+
+                    cpu->lo = (uint32_t)result;
+                    cpu->hi = (uint32_t)(result >> 32);
+
+                    break;
+                }
+
+                case 26: {
+                    // DIV (Signed Division)
+                    int32_t a = (int32_t)cpu->registers[instruction.rs];
+                    int32_t b = (int32_t)cpu->registers[instruction.rt];
+
+                    if (b == 0 || (a == INT32_MIN && b == -1)) {
+                        break;
+                    }
+
+                    int32_t quotient = a / b;
+                    int32_t remainder = a % b;
+
+                    cpu->lo = (uint32_t)quotient;
+                    cpu->hi = (uint32_t)remainder;
+                    break;
+                }
+
+                case 27: {
+                    // DIVU (Unsigned Division)
+                    uint32_t a = (uint32_t)cpu->registers[instruction.rs];
+                    uint32_t b = (uint32_t)cpu->registers[instruction.rt];
+
+                    if (b == 0) {
+                        break;
+                    }
+
+                    uint32_t quotient = a / b;
+                    uint32_t remainder = a % b;
+
+                    cpu->lo = quotient;
+                    cpu->hi = remainder;
                     break;
                 }
 
@@ -209,6 +395,169 @@ void cpu_execute_instruction(struct CPU *cpu, struct DecodedInstruction instruct
             break;
         }
 
+        case 1: {
+            // REGIMM instructions
+            switch (instruction.rt) {
+                case 0: {
+                    // BLTZ (Branch Less Than Zero) implementation
+                    if ((int64_t)cpu->registers[instruction.rs] < 0) {
+                        cpu->branch_target = cpu->pc + ((int16_t)instruction.immediate * 4);
+                        cpu->branch_pending = true;
+                    }
+
+                    break;
+                }
+
+                case 1: {
+                    // BGEZ (Branch Greater/Equal to Zero) implementation
+                    if ((int64_t)cpu->registers[instruction.rs] >= 0) {
+                        cpu->branch_target = cpu->pc + ((int16_t)instruction.immediate * 4);
+                        cpu->branch_pending = true;
+                    }
+
+                    break;
+                }
+
+                case 2: {
+                    // BLTZL (Branch Less Than Zero Likely)
+                    if ((int64_t)cpu->registers[instruction.rs] < 0) {
+                        cpu->branch_target = cpu->pc + ((int16_t)instruction.immediate * 4);
+                        cpu->branch_pending = true;
+                    } else {
+                        cpu->branch_likely_pending = true;
+                    }
+
+                    break;
+                }
+
+                case 3: {
+                    // BGEZL (Branch Greater Than or Equal to Zero Likely)
+                    if ((int64_t)cpu->registers[instruction.rs] >= 0) {
+                        cpu->branch_target = cpu->pc + ((int16_t)instruction.immediate * 4);
+                        cpu->branch_pending = true;
+                    } else {
+                        cpu->branch_likely_pending = true;
+                    }
+
+                    break;
+                }
+
+                case 16: {
+                    // BLTZAL (Branch Less Than Zero and Link) implementation
+                    if ((int64_t)cpu->registers[instruction.rs] < 0) {
+                        cpu->registers[31] = cpu->pc + 4;
+
+                        cpu->branch_target = cpu->pc + ((int16_t)instruction.immediate * 4);
+                        cpu->branch_pending = true;
+                    }
+
+                    break;
+                }
+
+                case 17: {
+                    // BGEZAL (Branch Greater Than or Equal to Zero and Link) implementation
+                    if ((int64_t)cpu->registers[instruction.rs] >= 0) {
+                        cpu->registers[31] = cpu->pc + 4;
+
+                        cpu->branch_target = cpu->pc + ((int16_t)instruction.immediate * 4);
+                        cpu->branch_pending = true;
+                    }
+
+                    break;
+                }
+
+                case 18: {
+                    // BLTZALL (Branch Less Than Zero, Likely, Link)
+                    if ((int64_t)cpu->registers[instruction.rs] < 0) {
+                        cpu->registers[31] = cpu->pc + 4;
+
+                        cpu->branch_target = cpu->pc + ((int16_t)instruction.immediate * 4);
+                        cpu->branch_pending = true;
+                    } else {
+                        cpu->branch_likely_pending = true;
+                    }
+
+                    break;
+                }
+
+                case 19: {
+                    // BGEZALL (Branch Greater Than or Equal to Zero, Likely, Link)
+                    if ((int64_t)cpu->registers[instruction.rs] >= 0) {
+                        cpu->registers[31] = cpu->pc + 4;
+                        
+                        cpu->branch_target = cpu->pc + ((int16_t)instruction.immediate * 4);
+                        cpu->branch_pending = true;
+                    } else {
+                        cpu->branch_likely_pending = true;
+                    }
+
+                    break;
+                }
+            }
+
+            break;
+        }
+
+        case 2: {
+            // J (Jump) implementation
+            cpu->branch_target = (cpu->pc & ~0x0FFFFFFFULL) | ((uint64_t)instruction.target << 2);
+
+            cpu->branch_pending = true;
+
+            break;
+        }
+
+        case 3: {
+            // JAL (Jump and Link) implementation
+            cpu->registers[31] = cpu->pc + 4;
+
+            cpu->branch_target = (cpu->pc & ~0x0FFFFFFFULL) | ((uint64_t)instruction.target << 2);
+
+            cpu->branch_pending = true;
+
+            break;
+        }
+
+        case 4: {
+            // BEQ (Branch if Equal)
+            if (cpu->registers[instruction.rs] == cpu->registers[instruction.rt]) {
+                cpu->branch_target = cpu->pc + ((int16_t)instruction.immediate * 4);
+                cpu->branch_pending = true;
+            }
+            
+            break;
+        }
+
+        case 5: {
+            // BNE (Branch if Not Equal)
+            if (cpu->registers[instruction.rs] != cpu->registers[instruction.rt]) {
+                cpu->branch_target = cpu->pc + ((int16_t)instruction.immediate * 4);
+                cpu->branch_pending = true;
+            }
+
+            break;
+        }
+
+        case 6: {
+            // BLEZ (Branch Less Than or Equal to Zero)
+            if ((int64_t)cpu->registers[instruction.rs] <= 0) {
+                cpu->branch_target = cpu->pc + ((int16_t)instruction.immediate * 4);
+                cpu->branch_pending = true;
+            }
+
+            break;
+        }
+
+        case 7: {
+            // BGTZ (Branch if Greater Than Zero)
+            if ((int64_t)cpu->registers[instruction.rs] > 0) {
+                cpu->branch_target = cpu->pc + ((int16_t)instruction.immediate * 4);
+                cpu->branch_pending = true;
+            }
+
+            break;
+        }
+
         case 8: {
             // ADDI
             int16_t immediate = (int16_t)instruction.immediate;
@@ -235,6 +584,28 @@ void cpu_execute_instruction(struct CPU *cpu, struct DecodedInstruction instruct
             uint32_t result = a + b;
 
             cpu->registers[instruction.rt] = (int64_t)(int32_t)result;
+
+            break;
+        }
+
+        case 10: {
+            // SLTI (Set on Less than Immediate)
+            if ((int64_t)cpu->registers[instruction.rs] < (int16_t)instruction.immediate) {
+                cpu->registers[instruction.rt] = 1;
+            } else {
+                cpu->registers[instruction.rt] = 0;
+            }
+
+            break;
+        }
+
+        case 11: {
+            // SLTIU (Set on Less than Immediate, Unsigned)
+            if ((uint64_t)cpu->registers[instruction.rs] < (uint64_t)(int64_t)(int16_t)instruction.immediate) {
+                cpu->registers[instruction.rt] = 1;
+            } else {
+                cpu->registers[instruction.rt] = 0;
+            }
 
             break;
         }
@@ -283,6 +654,105 @@ void cpu_execute_instruction(struct CPU *cpu, struct DecodedInstruction instruct
 
             break;
         }
+
+        case 32: {
+            // LB (Load Signed Byte)
+            uint32_t address = (uint32_t)cpu->registers[instruction.rs] + (int16_t)instruction.immediate;
+            uint8_t value = bus_read8(bus, address);
+            cpu->registers[instruction.rt] = (int64_t)(int8_t)value;
+
+            break;
+        }
+
+        case 33: {
+            // LH (Load Halfword)
+            uint32_t address = (uint32_t)cpu->registers[instruction.rs] + (int16_t)instruction.immediate;
+            uint16_t value = bus_read16(bus, address);
+            cpu->registers[instruction.rt] = (int64_t)(int16_t)value;
+
+            break;
+        }
+
+        case 35: {
+            // LW (Load Word)
+            uint32_t address = (uint32_t)cpu->registers[instruction.rs] + (int16_t)instruction.immediate;
+            uint32_t value = bus_read32(bus, address);
+            cpu->registers[instruction.rt] = (int64_t)(int32_t)value;
+
+            break;
+        }
+
+        case 36: {
+            // LBU (Load Unsigned Byte)
+            uint32_t address = (uint32_t)cpu->registers[instruction.rs] + (int16_t)instruction.immediate;
+            uint8_t value = bus_read8(bus, address);
+            cpu->registers[instruction.rt] = (int64_t)value;
+
+            break;
+        }
+
+        case 37: {
+            // LHU (Load Halfword Unsigned)
+            uint32_t address = (uint32_t)cpu->registers[instruction.rs] + (int16_t)instruction.immediate;
+            uint16_t value = bus_read16(bus, address);
+            cpu->registers[instruction.rt] = (int64_t)value;
+
+            break;
+        }
+
+        case 39: {
+            // LWU (Load Word Unsigned)
+            uint32_t address = (uint32_t)cpu->registers[instruction.rs] + (int16_t)instruction.immediate;
+            uint32_t value = bus_read32(bus, address);
+            cpu->registers[instruction.rt] = (int64_t)value;
+
+            break;
+        }
+
+        case 40: {
+            // SB (Store Byte)
+            uint32_t address = (uint32_t)cpu->registers[instruction.rs] + (int16_t)instruction.immediate;
+            uint64_t value = cpu->registers[instruction.rt];
+            bus_write8(bus, address, value);
+
+            break;
+        }
+
+        case 41: {
+            // SH (Store Halfword)
+            uint32_t address = (uint32_t)cpu->registers[instruction.rs] + (int16_t)instruction.immediate;
+            uint64_t value = cpu->registers[instruction.rt];
+            bus_write16(bus, address, value);
+
+            break;
+        }
+
+        case 43: {
+            // SW (Store Word)
+            uint32_t address = (uint32_t)cpu->registers[instruction.rs] + (int16_t)instruction.immediate;
+            uint64_t value = cpu->registers[instruction.rt];
+            bus_write32(bus, address, value);
+
+            break;
+        }
+
+        case 55: {
+            // LD (Load Doubleword)
+            uint32_t address = (uint32_t)cpu->registers[instruction.rs] + (int16_t)instruction.immediate;
+            uint64_t value = bus_read64(bus, address);
+            cpu->registers[instruction.rt] = (int64_t)value;
+
+            break;
+        }
+
+        case 63: {
+            // SD (Store Doubleword)
+            uint32_t address = (uint32_t)cpu->registers[instruction.rs] + (int16_t)instruction.immediate;
+            uint64_t value = cpu->registers[instruction.rt];
+            bus_write64(bus, address, value);
+
+            break;
+        }
         
         default: {
             // Unsupported
@@ -291,5 +761,9 @@ void cpu_execute_instruction(struct CPU *cpu, struct DecodedInstruction instruct
     }
 
     cpu->registers[0] = 0;
+
+    if (was_branch_pending) {
+        cpu->pc = pending_target;
+    }
 
 }

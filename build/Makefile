@@ -129,12 +129,26 @@ n64/fast:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/n64.dir/build.make CMakeFiles/n64.dir/build
 .PHONY : n64/fast
 
+#=============================================================================
+# Target rules for targets named test_cpu
+
+# Build rule for target.
+test_cpu: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 test_cpu
+.PHONY : test_cpu
+
+# fast build rule for target.
+test_cpu/fast:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/test_cpu.dir/build.make CMakeFiles/test_cpu.dir/build
+.PHONY : test_cpu/fast
+
 src/cartridge/cartridge.o: src/cartridge/cartridge.c.o
 .PHONY : src/cartridge/cartridge.o
 
 # target to build an object file
 src/cartridge/cartridge.c.o:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/n64.dir/build.make CMakeFiles/n64.dir/src/cartridge/cartridge.c.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/test_cpu.dir/build.make CMakeFiles/test_cpu.dir/src/cartridge/cartridge.c.o
 .PHONY : src/cartridge/cartridge.c.o
 
 src/cartridge/cartridge.i: src/cartridge/cartridge.c.i
@@ -143,6 +157,7 @@ src/cartridge/cartridge.i: src/cartridge/cartridge.c.i
 # target to preprocess a source file
 src/cartridge/cartridge.c.i:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/n64.dir/build.make CMakeFiles/n64.dir/src/cartridge/cartridge.c.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/test_cpu.dir/build.make CMakeFiles/test_cpu.dir/src/cartridge/cartridge.c.i
 .PHONY : src/cartridge/cartridge.c.i
 
 src/cartridge/cartridge.s: src/cartridge/cartridge.c.s
@@ -151,6 +166,7 @@ src/cartridge/cartridge.s: src/cartridge/cartridge.c.s
 # target to generate assembly for a file
 src/cartridge/cartridge.c.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/n64.dir/build.make CMakeFiles/n64.dir/src/cartridge/cartridge.c.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/test_cpu.dir/build.make CMakeFiles/test_cpu.dir/src/cartridge/cartridge.c.s
 .PHONY : src/cartridge/cartridge.c.s
 
 src/cpu/cpu.o: src/cpu/cpu.c.o
@@ -159,6 +175,7 @@ src/cpu/cpu.o: src/cpu/cpu.c.o
 # target to build an object file
 src/cpu/cpu.c.o:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/n64.dir/build.make CMakeFiles/n64.dir/src/cpu/cpu.c.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/test_cpu.dir/build.make CMakeFiles/test_cpu.dir/src/cpu/cpu.c.o
 .PHONY : src/cpu/cpu.c.o
 
 src/cpu/cpu.i: src/cpu/cpu.c.i
@@ -167,6 +184,7 @@ src/cpu/cpu.i: src/cpu/cpu.c.i
 # target to preprocess a source file
 src/cpu/cpu.c.i:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/n64.dir/build.make CMakeFiles/n64.dir/src/cpu/cpu.c.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/test_cpu.dir/build.make CMakeFiles/test_cpu.dir/src/cpu/cpu.c.i
 .PHONY : src/cpu/cpu.c.i
 
 src/cpu/cpu.s: src/cpu/cpu.c.s
@@ -175,6 +193,7 @@ src/cpu/cpu.s: src/cpu/cpu.c.s
 # target to generate assembly for a file
 src/cpu/cpu.c.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/n64.dir/build.make CMakeFiles/n64.dir/src/cpu/cpu.c.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/test_cpu.dir/build.make CMakeFiles/test_cpu.dir/src/cpu/cpu.c.s
 .PHONY : src/cpu/cpu.c.s
 
 src/main.o: src/main.c.o
@@ -207,6 +226,7 @@ src/memory/bus.o: src/memory/bus.c.o
 # target to build an object file
 src/memory/bus.c.o:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/n64.dir/build.make CMakeFiles/n64.dir/src/memory/bus.c.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/test_cpu.dir/build.make CMakeFiles/test_cpu.dir/src/memory/bus.c.o
 .PHONY : src/memory/bus.c.o
 
 src/memory/bus.i: src/memory/bus.c.i
@@ -215,6 +235,7 @@ src/memory/bus.i: src/memory/bus.c.i
 # target to preprocess a source file
 src/memory/bus.c.i:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/n64.dir/build.make CMakeFiles/n64.dir/src/memory/bus.c.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/test_cpu.dir/build.make CMakeFiles/test_cpu.dir/src/memory/bus.c.i
 .PHONY : src/memory/bus.c.i
 
 src/memory/bus.s: src/memory/bus.c.s
@@ -223,6 +244,7 @@ src/memory/bus.s: src/memory/bus.c.s
 # target to generate assembly for a file
 src/memory/bus.c.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/n64.dir/build.make CMakeFiles/n64.dir/src/memory/bus.c.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/test_cpu.dir/build.make CMakeFiles/test_cpu.dir/src/memory/bus.c.s
 .PHONY : src/memory/bus.c.s
 
 src/memory/memory.o: src/memory/memory.c.o
@@ -231,6 +253,7 @@ src/memory/memory.o: src/memory/memory.c.o
 # target to build an object file
 src/memory/memory.c.o:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/n64.dir/build.make CMakeFiles/n64.dir/src/memory/memory.c.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/test_cpu.dir/build.make CMakeFiles/test_cpu.dir/src/memory/memory.c.o
 .PHONY : src/memory/memory.c.o
 
 src/memory/memory.i: src/memory/memory.c.i
@@ -239,6 +262,7 @@ src/memory/memory.i: src/memory/memory.c.i
 # target to preprocess a source file
 src/memory/memory.c.i:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/n64.dir/build.make CMakeFiles/n64.dir/src/memory/memory.c.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/test_cpu.dir/build.make CMakeFiles/test_cpu.dir/src/memory/memory.c.i
 .PHONY : src/memory/memory.c.i
 
 src/memory/memory.s: src/memory/memory.c.s
@@ -247,7 +271,32 @@ src/memory/memory.s: src/memory/memory.c.s
 # target to generate assembly for a file
 src/memory/memory.c.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/n64.dir/build.make CMakeFiles/n64.dir/src/memory/memory.c.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/test_cpu.dir/build.make CMakeFiles/test_cpu.dir/src/memory/memory.c.s
 .PHONY : src/memory/memory.c.s
+
+tests/test_cpu.o: tests/test_cpu.c.o
+.PHONY : tests/test_cpu.o
+
+# target to build an object file
+tests/test_cpu.c.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/test_cpu.dir/build.make CMakeFiles/test_cpu.dir/tests/test_cpu.c.o
+.PHONY : tests/test_cpu.c.o
+
+tests/test_cpu.i: tests/test_cpu.c.i
+.PHONY : tests/test_cpu.i
+
+# target to preprocess a source file
+tests/test_cpu.c.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/test_cpu.dir/build.make CMakeFiles/test_cpu.dir/tests/test_cpu.c.i
+.PHONY : tests/test_cpu.c.i
+
+tests/test_cpu.s: tests/test_cpu.c.s
+.PHONY : tests/test_cpu.s
+
+# target to generate assembly for a file
+tests/test_cpu.c.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/test_cpu.dir/build.make CMakeFiles/test_cpu.dir/tests/test_cpu.c.s
+.PHONY : tests/test_cpu.c.s
 
 # Help Target
 help:
@@ -258,6 +307,7 @@ help:
 	@echo "... edit_cache"
 	@echo "... rebuild_cache"
 	@echo "... n64"
+	@echo "... test_cpu"
 	@echo "... src/cartridge/cartridge.o"
 	@echo "... src/cartridge/cartridge.i"
 	@echo "... src/cartridge/cartridge.s"
@@ -273,6 +323,9 @@ help:
 	@echo "... src/memory/memory.o"
 	@echo "... src/memory/memory.i"
 	@echo "... src/memory/memory.s"
+	@echo "... tests/test_cpu.o"
+	@echo "... tests/test_cpu.i"
+	@echo "... tests/test_cpu.s"
 .PHONY : help
 
 
